@@ -29,3 +29,24 @@ jobs:
 
       - name: Byg Docker-image
         run: docker build -t devops-mini .
+  
+  smoke-test:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v4
+
+      - name: Start app med Nginx
+        run: docker compose up -d --build
+
+      - name: Kør smoke test
+        run: ./scripts/smoke_test.sh
+
+      - name: Vis logs ved fejl
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containerne
+        if: always()
+        run: docker compose down
